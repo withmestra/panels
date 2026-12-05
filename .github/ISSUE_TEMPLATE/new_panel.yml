@@ -1,0 +1,44 @@
+name: A panel we should support, or a model that passed
+description: Ask for a new panel profile, or tell us a model works.
+labels: [panel]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Do not paste anything private, and only share documents you are allowed to share. A link to the maker's published protocol document is best.
+  - type: input
+    id: brand
+    attributes:
+      label: Brand
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model (and firmware version if you know it)
+    validations:
+      required: true
+  - type: dropdown
+    id: transport
+    attributes:
+      label: Transport
+      options:
+        - Serial (RS-232)
+        - LAN (TCP)
+        - Both
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: test-output
+    attributes:
+      label: Output of `mestra-panels test --json`
+      description: If you have tried it on a real panel. Check it for anything private before you paste it.
+      render: json
+  - type: input
+    id: protocol
+    attributes:
+      label: Link to the maker's protocol document
+      description: Name, version and date as well, if there is no public link.
+    validations:
+      required: true
