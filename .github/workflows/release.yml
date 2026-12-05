@@ -1,0 +1,44 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Check the release is ready
+        run: scripts/release-ready.sh
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+      - name: Test
+        run: go test ./...
+      - name: Build
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          mkdir -p dist
+          for target in darwin/arm64 darwin/amd64 linux/amd64 linux/arm64 windows/amd64; do
+            goos=${target%/*}
+            goarch=${target#*/}
+            name=mestra-panels_${TAG}_${goos}_${goarch}
+            ext=""
+            [ "$goos" = windows ] && ext=".exe"
+            mkdir -p "dist/$name"
+            CGO_ENABLED=0 GOOS=$goos GOARCH=$goarch go build -trimpath \
+              -ldflags "-s -w -X main.version=${TAG}" \
+              -o "dist/$name/mestra-panels$ext" ./cmd/mestra-panels
+            cp LICENSE NOTICE README.md "dist/$name/"
+            (cd dist && zip -r -q "$name.zip" "$name")
+            rm -r "dist/$name"
+          done
+          (cd dist && sha256sum *.zip > SHA256SUMS)
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/*.zip dist/SHA256SUMS --title "$TAG" --generate-notes --verify-tag

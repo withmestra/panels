@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "id": "lg",
+  "name": "LG",
+  "verified": true,
+  "source": "Test fixture mirroring the LG driver the built-in profile replaces. OK and NG data of 0, 1 or 2 bytes",
+  "transport": {
+    "serial": {
+      "bauds": [
+        9600,
+        19200,
+        38400,
+        115200
+      ],
+      "dataBits": 8,
+      "parity": "none",
+      "stopBits": 1
+    },
+    "lan": {
+      "port": 9761
+    }
+  },
+  "session": "none",
+  "setId": {
+    "min": 1,
+    "max": 99,
+    "enc": "hex2"
+  },
+  "checksum": {
+    "type": "none"
+  },
+  "reply": {
+    "end": {
+      "kind": "terminator",
+      "bytes": "78"
+    },
+    "maxBytes": 256
+  },
+  "inputs": {
+    "hdmi1": 144,
+    "hdmi2": 145,
+    "displayport": 192,
+    "dvi": 112
+  },
+  "commands": {
+    "powerOn": {
+      "send": "'ka ' {id} ' 01\\r'",
+      "ok": [
+        "'a ' {id} ' OK' {v:hex2} 'x'",
+        "'a ' {id} ' OK' {v:hex4} 'x'",
+        "'a ' {id} ' OKx'"
+      ],
+      "nak": [
+        "'a ' {id} ' NG' {v:hex2} 'x'",
+        "'a ' {id} ' NG' {v:hex4} 'x'",
+        "'a ' {id} ' NGx'"
+      ]
+    },
+    "powerOff": {
+      "send": "'ka ' {id} ' 00\\r'",
+      "ok": [
+        "'a ' {id} ' OK' {v:hex2} 'x'",
+        "'a ' {id} ' OK' {v:hex4} 'x'",
+        "'a ' {id} ' OKx'"
+      ],
+      "nak": [
+        "'a ' {id} ' NG' {v:hex2} 'x'",
+        "'a ' {id} ' NG' {v:hex4} 'x'",
+        "'a ' {id} ' NGx'"
+      ]
+    },
+    "powerQuery": {
+      "send": "'ka ' {id} ' ff\\r'",
+      "read": "'a ' {id} ' OK' {v:hex2} 'x'",
+      "nak": [
+        "'a ' {id} ' NG' {v:hex2} 'x'",
+        "'a ' {id} ' NG' {v:hex4} 'x'",
+        "'a ' {id} ' NGx'"
+      ],
+      "map": {
+        "0": "off",
+        "1": "on"
+      }
+    },
+    "input": {
+      "send": "'xb ' {id} ' ' {v:hex2} '\\r'",
+      "ok": [
+        "'b ' {id} ' OK' {v:hex2} 'x'",
+        "'b ' {id} ' OK' {v:hex4} 'x'",
+        "'b ' {id} ' OKx'"
+      ],
+      "nak": [
+        "'b ' {id} ' NG' {v:hex2} 'x'",
+        "'b ' {id} ' NG' {v:hex4} 'x'",
+        "'b ' {id} ' NGx'"
+      ]
+    },
+    "inputQuery": {
+      "send": "'xb ' {id} ' ff\\r'",
+      "read": "'b ' {id} ' OK' {v:hex2} 'x'",
+      "nak": [
+        "'b ' {id} ' NG' {v:hex2} 'x'",
+        "'b ' {id} ' NG' {v:hex4} 'x'",
+        "'b ' {id} ' NGx'"
+      ]
+    },
+    "brightness": {
+      "send": "'mg ' {id} ' ' {v:hex2} '\\r'",
+      "ok": [
+        "'g ' {id} ' OK' {v:hex2} 'x'",
+        "'g ' {id} ' OK' {v:hex4} 'x'",
+        "'g ' {id} ' OKx'"
+      ],
+      "nak": [
+        "'g ' {id} ' NG' {v:hex2} 'x'",
+        "'g ' {id} ' NG' {v:hex4} 'x'",
+        "'g ' {id} ' NGx'"
+      ],
+      "scale": [
+        0,
+        100
+      ]
+    },
+    "brightnessQuery": {
+      "send": "'mg ' {id} ' ff\\r'",
+      "read": "'g ' {id} ' OK' {v:hex2} 'x'",
+      "nak": [
+        "'g ' {id} ' NG' {v:hex2} 'x'",
+        "'g ' {id} ' NG' {v:hex4} 'x'",
+        "'g ' {id} ' NGx'"
+      ]
+    },
+    "volume": {
+      "send": "'kf ' {id} ' ' {v:hex2} '\\r'",
+      "ok": [
+        "'f ' {id} ' OK' {v:hex2} 'x'",
+        "'f ' {id} ' OK' {v:hex4} 'x'",
+        "'f ' {id} ' OKx'"
+      ],
+      "nak": [
+        "'f ' {id} ' NG' {v:hex2} 'x'",
+        "'f ' {id} ' NG' {v:hex4} 'x'",
+        "'f ' {id} ' NGx'"
+      ],
+      "scale": [
+        0,
+        100
+      ]
+    },
+    "volumeQuery": {
+      "send": "'kf ' {id} ' ff\\r'",
+      "read": "'f ' {id} ' OK' {v:hex2} 'x'",
+      "nak": [
+        "'f ' {id} ' NG' {v:hex2} 'x'",
+        "'f ' {id} ' NG' {v:hex4} 'x'",
+        "'f ' {id} ' NGx'"
+      ]
+    },
+    "mute": {
+      "send": "'ke ' {id} ' ' {v:hex2} '\\r'",
+      "ok": [
+        "'e ' {id} ' OK' {v:hex2} 'x'",
+        "'e ' {id} ' OK' {v:hex4} 'x'",
+        "'e ' {id} ' OKx'"
+      ],
+      "nak": [
+        "'e ' {id} ' NG' {v:hex2} 'x'",
+        "'e ' {id} ' NG' {v:hex4} 'x'",
+        "'e ' {id} ' NGx'"
+      ],
+      "values": {
+        "on": 0,
+        "off": 1
+      }
+    },
+    "muteQuery": {
+      "send": "'ke ' {id} ' ff\\r'",
+      "read": "'e ' {id} ' OK' {v:hex2} 'x'",
+      "nak": [
+        "'e ' {id} ' NG' {v:hex2} 'x'",
+        "'e ' {id} ' NG' {v:hex4} 'x'",
+        "'e ' {id} ' NGx'"
+      ]
+    }
+  },
+  "timing": {
+    "replyMs": 1000,
+    "tries": 3,
+    "gapMs": 2000,
+    "settleS": 90
+  }
+}

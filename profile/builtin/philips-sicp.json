@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "philips-sicp",
+  "name": "Philips SICP",
+  "verified": true,
+  "source": "Philips SICP V1.99 (TPV, 2017-05-20; copy on github.com/bitfocus) s.2.1-2.4, s.4.1, s.4.4.1.1 (input set). Checked on a real panel.",
+  "transport": {
+    "serial": {
+      "bauds": [
+        1200,
+        2400,
+        4800,
+        9600,
+        19200,
+        38400,
+        57600
+      ],
+      "dataBits": 8,
+      "parity": "none",
+      "stopBits": 1
+    },
+    "lan": {
+      "port": 5000
+    }
+  },
+  "session": "none",
+  "setId": {
+    "min": 1,
+    "max": 255,
+    "enc": "u8"
+  },
+  "checksum": {
+    "type": "xor8",
+    "from": 0,
+    "to": -1
+  },
+  "reply": {
+    "end": {
+      "kind": "lengthByte",
+      "at": 0,
+      "plus": 0
+    },
+    "maxBytes": 64
+  },
+  "nak": [
+    "06 {id} .. 00 15 {chk}",
+    "06 {id} .. 00 18 {chk}"
+  ],
+  "inputs": {
+    "displayport": 10,
+    "dvi": 14,
+    "hdmi1": 13,
+    "hdmi2": 6,
+    "hdmi3": 15
+  },
+  "commands": {
+    "powerOn": {
+      "send": "06 {id} 00 18 02 {chk}",
+      "ok": [
+        "06 {id} .. 00 06 {chk}"
+      ]
+    },
+    "powerOff": {
+      "send": "06 {id} 00 18 01 {chk}",
+      "ok": [
+        "06 {id} .. 00 06 {chk}"
+      ]
+    },
+    "powerQuery": {
+      "send": "05 {id} 00 19 {chk}",
+      "read": "06 {id} .. 19 {v:u8} {chk}",
+      "map": {
+        "1": "off",
+        "2": "on"
+      }
+    },
+    "input": {
+      "send": "09 {id} 00 AC {v:u8} 09 01 00 {chk}",
+      "ok": [
+        "06 {id} .. 00 06 {chk}"
+      ]
+    }
+  },
+  "timing": {
+    "replyMs": 500,
+    "tries": 3,
+    "gapMs": 500,
+    "settleS": 90
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "panasonic",
+  "name": "Panasonic (serial)",
+  "verified": true,
+  "source": "Panasonic RS232C command list TH-55LFV9 (2022-04-01) and TH-xxCQ1 (2022-04-01): basic format, PON/POF/QPW, AMT/QAM, IMS:HM1/HM2. Checked on a real panel.",
+  "transport": {
+    "serial": {
+      "bauds": [
+        9600
+      ],
+      "dataBits": 8,
+      "parity": "none",
+      "stopBits": 1
+    }
+  },
+  "session": "none",
+  "setId": {
+    "min": 0,
+    "max": 255,
+    "enc": "u8"
+  },
+  "checksum": {
+    "type": "none"
+  },
+  "reply": {
+    "end": {
+      "kind": "terminator",
+      "bytes": "03"
+    },
+    "maxBytes": 64
+  },
+  "nak": [
+    "02 'ER401' 03"
+  ],
+  "inputs": {
+    "hdmi1": 1,
+    "hdmi2": 2
+  },
+  "commands": {
+    "powerOn": {
+      "send": "02 'PON' 03",
+      "ok": [
+        "02 'PON' 03"
+      ]
+    },
+    "powerOff": {
+      "send": "02 'POF' 03",
+      "ok": [
+        "02 'POF' 03"
+      ]
+    },
+    "powerQuery": {
+      "send": "02 'QPW' 03",
+      "read": "02 'QPW:' {v:dec} 03",
+      "map": {
+        "0": "off",
+        "1": "on"
+      }
+    },
+    "mute": {
+      "send": "02 'AMT:' {v:dec} 03",
+      "ok": [
+        "02 'AMT' 03"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      }
+    },
+    "muteQuery": {
+      "send": "02 'QAM' 03",
+      "read": "02 'QAM:' {v:dec} 03"
+    },
+    "input": {
+      "send": "02 'IMS:HM' {v:dec} 03",
+      "ok": [
+        "02 'IMS' 03"
+      ]
+    }
+  },
+  "timing": {
+    "replyMs": 1000,
+    "tries": 3,
+    "gapMs": 1000,
+    "settleS": 90
+  }
+}

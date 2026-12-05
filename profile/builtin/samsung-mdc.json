@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "id": "samsung-mdc",
+  "name": "Samsung MDC",
+  "verified": true,
+  "source": "Samsung Multiple Display Control Protocol v2.0 p.5-6, 24-26; MDC spec v15.0 (python-samsung-mdc). Port 1515: secondary sources. Checked on a real panel.",
+  "transport": {
+    "serial": {
+      "bauds": [
+        9600,
+        19200,
+        38400,
+        115200
+      ],
+      "dataBits": 8,
+      "parity": "none",
+      "stopBits": 1
+    },
+    "lan": {
+      "port": 1515
+    }
+  },
+  "session": "none",
+  "setId": {
+    "min": 0,
+    "max": 253,
+    "wire": {
+      "0": 255
+    },
+    "enc": "u8"
+  },
+  "checksum": {
+    "type": "sum8",
+    "from": 1,
+    "to": -1
+  },
+  "reply": {
+    "end": {
+      "kind": "lengthByte",
+      "at": 3,
+      "plus": 5
+    },
+    "maxBytes": 256
+  },
+  "inputs": {
+    "hdmi1": 33,
+    "hdmi2": 35,
+    "hdmi3": 49,
+    "hdmi4": 51,
+    "displayport": 37,
+    "dvi": 24
+  },
+  "inputsRead": {
+    "34": "hdmi1",
+    "36": "hdmi2"
+  },
+  "commands": {
+    "powerOn": {
+      "send": "AA 11 {id} 01 01 {chk}",
+      "ok": [
+        "AA FF {id} 03 'A' 11 .. {chk}"
+      ],
+      "nak": [
+        "AA FF {id} 03 'N' 11 .. {chk}"
+      ]
+    },
+    "powerOff": {
+      "send": "AA 11 {id} 01 00 {chk}",
+      "ok": [
+        "AA FF {id} 03 'A' 11 .. {chk}"
+      ],
+      "nak": [
+        "AA FF {id} 03 'N' 11 .. {chk}"
+      ]
+    },
+    "powerQuery": {
+      "send": "AA 11 {id} 00 {chk}",
+      "read": "AA FF {id} 03 'A' 11 {v:u8} {chk}",
+      "nak": [
+        "AA FF {id} 03 'N' 11 .. {chk}"
+      ],
+      "map": {
+        "0": "off",
+        "1": "on",
+        "2": "turning_on"
+      }
+    },
+    "input": {
+      "send": "AA 14 {id} 01 {v:u8} {chk}",
+      "ok": [
+        "AA FF {id} 03 'A' 14 .. {chk}"
+      ],
+      "nak": [
+        "AA FF {id} 03 'N' 14 .. {chk}"
+      ]
+    },
+    "inputQuery": {
+      "send": "AA 14 {id} 00 {chk}",
+      "read": "AA FF {id} 03 'A' 14 {v:u8} {chk}",
+      "nak": [
+        "AA FF {id} 03 'N' 14 .. {chk}"
+      ]
+    },
+    "brightness": {
+      "send": "AA 58 {id} 01 {v:u8} {chk}",
+      "ok": [
+        "AA FF {id} 03 'A' 58 .. {chk}"
+      ],
+      "nak": [
+        "AA FF {id} 03 'N' 58 .. {chk}"
+      ],
+      "scale": [
+        0,
+        100
+      ]
+    },
+    "brightnessQuery": {
+      "send": "AA 58 {id} 00 {chk}",
+      "read": "AA FF {id} 03 'A' 58 {v:u8} {chk}",
+      "nak": [
+        "AA FF {id} 03 'N' 58 .. {chk}"
+      ],
+      "map": {
+        "255": "auto"
+      }
+    },
+    "volume": {
+      "send": "AA 12 {id} 01 {v:u8} {chk}",
+      "ok": [
+        "AA FF {id} 03 'A' 12 .. {chk}"
+      ],
+      "nak": [
+        "AA FF {id} 03 'N' 12 .. {chk}"
+      ],
+      "scale": [
+        0,
+        100
+      ]
+    },
+    "volumeQuery": {
+      "send": "AA 12 {id} 00 {chk}",
+      "read": "AA FF {id} 03 'A' 12 {v:u8} {chk}",
+      "nak": [
+        "AA FF {id} 03 'N' 12 .. {chk}"
+      ]
+    },
+    "mute": {
+      "send": "AA 13 {id} 01 {v:u8} {chk}",
+      "ok": [
+        "AA FF {id} 03 'A' 13 .. {chk}"
+      ],
+      "nak": [
+        "AA FF {id} 03 'N' 13 .. {chk}"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      }
+    },
+    "muteQuery": {
+      "send": "AA 13 {id} 00 {chk}",
+      "read": "AA FF {id} 03 'A' 13 {v:u8} {chk}",
+      "nak": [
+        "AA FF {id} 03 'N' 13 .. {chk}"
+      ],
+      "map": {
+        "0": "off",
+        "1": "on",
+        "255": "unavailable"
+      }
+    }
+  },
+  "timing": {
+    "replyMs": 1000,
+    "tries": 3,
+    "gapMs": 2000,
+    "settleS": 90
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "id": "panasonic-lan",
+  "name": "Panasonic (LAN, Protocol 2)",
+  "verified": true,
+  "source": "Panasonic LAN Control Protocol s.3.2, s.4.3; SQE2/CQE2 LAN sample (2023-05); FAQ Q-4 (reconnect); RS232C list TH-55LFV9, IMS. Checked on a real panel.",
+  "transport": {
+    "lan": {
+      "port": 1024,
+      "reconnectPerCommand": true
+    }
+  },
+  "session": "ntcontrol",
+  "setId": {
+    "min": 0,
+    "max": 255,
+    "enc": "u8"
+  },
+  "checksum": {
+    "type": "none"
+  },
+  "reply": {
+    "end": {
+      "kind": "terminator",
+      "bytes": "0D"
+    },
+    "maxBytes": 64
+  },
+  "nak": [
+    "'ERR1\\r'",
+    "'ERR2\\r'",
+    "'ERR3\\r'",
+    "'ERR4\\r'",
+    "'ERR5\\r'",
+    "'ER401\\r'"
+  ],
+  "inputs": {
+    "hdmi1": 1,
+    "hdmi2": 2
+  },
+  "commands": {
+    "powerOn": {
+      "send": "'00PON\\r'",
+      "ok": [
+        "'00PON\\r'"
+      ]
+    },
+    "powerOff": {
+      "send": "'00POF\\r'",
+      "ok": [
+        "'00POF\\r'"
+      ]
+    },
+    "powerQuery": {
+      "send": "'00QPW\\r'",
+      "read": "'00' {v:dec} '\\r'",
+      "map": {
+        "0": "off",
+        "1": "on"
+      }
+    },
+    "mute": {
+      "send": "'00AMT:' {v:dec} '\\r'",
+      "ok": [
+        "'00AMT\\r'"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      }
+    },
+    "muteQuery": {
+      "send": "'00QAM\\r'",
+      "read": "'00' {v:dec} '\\r'"
+    },
+    "input": {
+      "send": "'00IMS:HM' {v:dec} '\\r'",
+      "ok": [
+        "'00IMS\\r'"
+      ]
+    }
+  },
+  "timing": {
+    "replyMs": 1000,
+    "tries": 3,
+    "gapMs": 1000,
+    "settleS": 90
+  }
+}

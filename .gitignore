@@ -1,0 +1,8 @@
+.superpowers/
+*.test
+*.out
+*.exe
+*.prof
+coverage.*
+/dist/
+.DS_Store

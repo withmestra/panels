@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "id": "nec",
+  "name": "NEC / Sharp NEC",
+  "verified": true,
+  "source": "Sharp NEC External Control, M series M751/M861/M981 Rev.1.1: s.3, s.4.1-4.3, s.5, CTL-01D6, CTL-C203-D6, VCP-00-10/60/62. Checked on a real panel.",
+  "transport": {
+    "serial": {
+      "bauds": [
+        9600
+      ],
+      "dataBits": 8,
+      "parity": "none",
+      "stopBits": 1
+    },
+    "lan": {
+      "port": 7142
+    }
+  },
+  "session": "none",
+  "setId": {
+    "min": 1,
+    "max": 100,
+    "offset": 64,
+    "enc": "u8"
+  },
+  "checksum": {
+    "type": "xor8",
+    "from": 1,
+    "to": -1
+  },
+  "reply": {
+    "end": {
+      "kind": "hexLength",
+      "at": 5,
+      "plus": 9
+    },
+    "maxBytes": 64
+  },
+  "nak": [
+    "01 '00' {id} 'B04' 02 'BE' 03 {chk} 0D"
+  ],
+  "inputs": {
+    "displayport": 15,
+    "hdmi1": 17,
+    "hdmi2": 18
+  },
+  "commands": {
+    "powerOn": {
+      "send": "01 '0' {id} '0A0C' 02 'C203D60001' 03 {chk} 0D",
+      "ok": [
+        "01 '00' {id} 'B0E' 02 '00C203D60001' 03 {chk} 0D"
+      ]
+    },
+    "powerOff": {
+      "send": "01 '0' {id} '0A0C' 02 'C203D60004' 03 {chk} 0D",
+      "ok": [
+        "01 '00' {id} 'B0E' 02 '00C203D60004' 03 {chk} 0D"
+      ]
+    },
+    "powerQuery": {
+      "send": "01 '0' {id} '0A06' 02 '01D6' 03 {chk} 0D",
+      "read": "01 '00' {id} 'B12' 02 '0200D600' .. .. .. .. {v:HEX4} 03 {chk} 0D",
+      "nak": [
+        "01 '00' {id} 'B12' 02 '0201D6' .. .. .. .. .. .. .. .. .. .. 03 {chk} 0D"
+      ],
+      "map": {
+        "1": "on",
+        "2": "off",
+        "4": "off"
+      }
+    },
+    "input": {
+      "send": "01 '0' {id} '0E0A' 02 '0060' {v:HEX4} 03 {chk} 0D",
+      "ok": [
+        "01 '00' {id} 'F12' 02 '00' '0060' .. .. .. .. .. .. {v:HEX4} 03 {chk} 0D"
+      ],
+      "nak": [
+        "01 '00' {id} 'F12' 02 '01' '0060' .. .. .. .. .. .. .. .. .. .. 03 {chk} 0D"
+      ]
+    },
+    "inputQuery": {
+      "send": "01 '0' {id} '0C06' 02 '0060' 03 {chk} 0D",
+      "read": "01 '00' {id} 'D12' 02 '00' '0060' .. .. .. .. .. .. {v:HEX4} 03 {chk} 0D",
+      "nak": [
+        "01 '00' {id} 'D12' 02 '01' '0060' .. .. .. .. .. .. .. .. .. .. 03 {chk} 0D"
+      ]
+    },
+    "brightness": {
+      "send": "01 '0' {id} '0E0A' 02 '0010' {v:HEX4} 03 {chk} 0D",
+      "ok": [
+        "01 '00' {id} 'F12' 02 '00' '0010' .. .. .. .. .. .. {v:HEX4} 03 {chk} 0D"
+      ],
+      "nak": [
+        "01 '00' {id} 'F12' 02 '01' '0010' .. .. .. .. .. .. .. .. .. .. 03 {chk} 0D"
+      ],
+      "scale": [
+        0,
+        100
+      ]
+    },
+    "brightnessQuery": {
+      "send": "01 '0' {id} '0C06' 02 '0010' 03 {chk} 0D",
+      "read": "01 '00' {id} 'D12' 02 '00' '0010' .. .. .. .. .. .. {v:HEX4} 03 {chk} 0D",
+      "nak": [
+        "01 '00' {id} 'D12' 02 '01' '0010' .. .. .. .. .. .. .. .. .. .. 03 {chk} 0D"
+      ]
+    },
+    "volume": {
+      "send": "01 '0' {id} '0E0A' 02 '0062' {v:HEX4} 03 {chk} 0D",
+      "ok": [
+        "01 '00' {id} 'F12' 02 '00' '0062' .. .. .. .. .. .. {v:HEX4} 03 {chk} 0D"
+      ],
+      "nak": [
+        "01 '00' {id} 'F12' 02 '01' '0062' .. .. .. .. .. .. .. .. .. .. 03 {chk} 0D"
+      ],
+      "scale": [
+        0,
+        100
+      ]
+    },
+    "volumeQuery": {
+      "send": "01 '0' {id} '0C06' 02 '0062' 03 {chk} 0D",
+      "read": "01 '00' {id} 'D12' 02 '00' '0062' .. .. .. .. .. .. {v:HEX4} 03 {chk} 0D",
+      "nak": [
+        "01 '00' {id} 'D12' 02 '01' '0062' .. .. .. .. .. .. .. .. .. .. 03 {chk} 0D"
+      ]
+    }
+  },
+  "timing": {
+    "replyMs": 2000,
+    "tries": 3,
+    "gapMs": 8000,
+    "settleS": 90
+  }
+}

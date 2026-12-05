@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "id": "pjlink",
+  "name": "PJLink class 1",
+  "verified": true,
+  "source": "PJLink Specifications Version 1.04 (JBMIA, 2013-12-10) s.2-5: POWR, AVMT. Checked on a real panel.",
+  "transport": {
+    "lan": {
+      "port": 4352
+    }
+  },
+  "session": "pjlink",
+  "setId": {
+    "min": 0,
+    "max": 255,
+    "enc": "u8"
+  },
+  "checksum": {
+    "type": "none"
+  },
+  "reply": {
+    "end": {
+      "kind": "terminator",
+      "bytes": "0D"
+    },
+    "maxBytes": 140
+  },
+  "commands": {
+    "powerOn": {
+      "send": "'%1POWR 1\\r'",
+      "ok": [
+        "'%1POWR=OK\\r'"
+      ],
+      "nak": [
+        "'%1POWR=ERR1\\r'",
+        "'%1POWR=ERR2\\r'",
+        "'%1POWR=ERR3\\r'",
+        "'%1POWR=ERR4\\r'"
+      ]
+    },
+    "powerOff": {
+      "send": "'%1POWR 0\\r'",
+      "ok": [
+        "'%1POWR=OK\\r'"
+      ],
+      "nak": [
+        "'%1POWR=ERR1\\r'",
+        "'%1POWR=ERR2\\r'",
+        "'%1POWR=ERR3\\r'",
+        "'%1POWR=ERR4\\r'"
+      ]
+    },
+    "powerQuery": {
+      "send": "'%1POWR ?\\r'",
+      "read": "'%1POWR=' {v:dec} '\\r'",
+      "nak": [
+        "'%1POWR=ERR1\\r'",
+        "'%1POWR=ERR2\\r'",
+        "'%1POWR=ERR3\\r'",
+        "'%1POWR=ERR4\\r'"
+      ],
+      "map": {
+        "0": "off",
+        "1": "on",
+        "2": "off",
+        "3": "turning_on"
+      }
+    },
+    "mute": {
+      "send": "'%1AVMT ' {v:dec2} '\\r'",
+      "ok": [
+        "'%1AVMT=OK\\r'"
+      ],
+      "nak": [
+        "'%1AVMT=ERR1\\r'",
+        "'%1AVMT=ERR2\\r'",
+        "'%1AVMT=ERR3\\r'",
+        "'%1AVMT=ERR4\\r'"
+      ],
+      "values": {
+        "on": 21,
+        "off": 20
+      }
+    },
+    "muteQuery": {
+      "send": "'%1AVMT ?\\r'",
+      "read": "'%1AVMT=' {v:dec2} '\\r'",
+      "nak": [
+        "'%1AVMT=ERR1\\r'",
+        "'%1AVMT=ERR2\\r'",
+        "'%1AVMT=ERR3\\r'",
+        "'%1AVMT=ERR4\\r'"
+      ],
+      "map": {
+        "11": "off",
+        "21": "on",
+        "30": "off",
+        "31": "on"
+      }
+    }
+  },
+  "timing": {
+    "replyMs": 2000,
+    "tries": 3,
+    "gapMs": 2000,
+    "settleS": 90
+  }
+}

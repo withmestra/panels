@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "id": "sony",
+  "name": "Sony BRAVIA Professional (Simple IP)",
+  "verified": true,
+  "source": "Sony BRAVIA Professional Displays, Simple IP control (pro-bravia.sony.net, read 2026-11-08): POWR, AMUT, INPT set; *SN notifies. Checked on a real panel.",
+  "transport": {
+    "lan": {
+      "port": 20060
+    }
+  },
+  "session": "none",
+  "setId": {
+    "min": 0,
+    "max": 255,
+    "enc": "u8"
+  },
+  "checksum": {
+    "type": "none"
+  },
+  "reply": {
+    "end": {
+      "kind": "fixed",
+      "length": 24
+    },
+    "maxBytes": 24
+  },
+  "ignore": [
+    "'*SN' .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. .. '\\n'"
+  ],
+  "inputs": {
+    "hdmi1": 1,
+    "hdmi2": 2,
+    "hdmi3": 3,
+    "hdmi4": 4
+  },
+  "commands": {
+    "powerOn": {
+      "send": "'*SCPOWR0000000000000001\\n'",
+      "ok": [
+        "'*SAPOWR0000000000000000\\n'"
+      ],
+      "nak": [
+        "'*SAPOWRFFFFFFFFFFFFFFFF\\n'"
+      ]
+    },
+    "powerOff": {
+      "send": "'*SCPOWR0000000000000000\\n'",
+      "ok": [
+        "'*SAPOWR0000000000000000\\n'"
+      ],
+      "nak": [
+        "'*SAPOWRFFFFFFFFFFFFFFFF\\n'"
+      ]
+    },
+    "powerQuery": {
+      "send": "'*SEPOWR################\\n'",
+      "read": "'*SAPOWR00000000000000' {v:dec2} '\\n'",
+      "nak": [
+        "'*SAPOWRFFFFFFFFFFFFFFFF\\n'"
+      ],
+      "map": {
+        "0": "off",
+        "1": "on"
+      }
+    },
+    "mute": {
+      "send": "'*SCAMUT00000000000000' {v:dec2} '\\n'",
+      "ok": [
+        "'*SAAMUT0000000000000000\\n'"
+      ],
+      "nak": [
+        "'*SAAMUTFFFFFFFFFFFFFFFF\\n'"
+      ],
+      "values": {
+        "on": 1,
+        "off": 0
+      }
+    },
+    "muteQuery": {
+      "send": "'*SEAMUT################\\n'",
+      "read": "'*SAAMUT00000000000000' {v:dec2} '\\n'",
+      "nak": [
+        "'*SAAMUTFFFFFFFFFFFFFFFF\\n'"
+      ]
+    },
+    "input": {
+      "send": "'*SCINPT00000001000000' {v:dec2} '\\n'",
+      "ok": [
+        "'*SAINPT0000000000000000\\n'"
+      ],
+      "nak": [
+        "'*SAINPTFFFFFFFFFFFFFFFF\\n'",
+        "'*SAINPTNNNNNNNNNNNNNNNN\\n'"
+      ]
+    }
+  },
+  "timing": {
+    "replyMs": 1000,
+    "tries": 3,
+    "gapMs": 2000,
+    "settleS": 90
+  }
+}
