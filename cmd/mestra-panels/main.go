@@ -95,6 +95,7 @@ Examples:
   mestra-panels power off --model lg --host 192.168.1.50
   mestra-panels test --model samsung-mdc --serial /dev/ttyUSB0
   mestra-panels fake --model samsung-mdc --on        # plays a panel; prints the status command to try in another terminal
+  mestra-panels fake --profile my-panel.json         # plays a profile of your own (network, no session)
 
 Exit codes:
   0    done
@@ -102,8 +103,9 @@ Exit codes:
   2    the command line or the profile was refused; nothing was sent
   130  interrupted with Ctrl-C (during "test --power" the screen is turned back on first)
 
-fake listens on this computer's first private IPv4 address and the model's own port (or --listen <ip:port>), and
-answers anyone on that network. It cannot play panasonic-lan or pjlink yet.
+fake listens on this computer's first private IPv4 address and the model's (or profile's) own port (or --listen <ip:port>),
+and answers anyone on that network. It plays --model <id> or --profile <file.json>, not both; it cannot play panasonic-lan,
+pjlink or a profile with a session yet.
 `
 
 func (a *app) run(ctx context.Context, args []string) int {

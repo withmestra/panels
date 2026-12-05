@@ -91,7 +91,13 @@ func (p *Panel) prof() (profile.Profile, error) {
 // protocol has no session of its own (a greeting or password before the first command), which the fake does not play.
 func CanPlay(model string) bool {
 	p, ok := profile.Builtin(model)
-	return ok && p.Transport.LAN != nil && (p.Session == profile.SessionNone || p.Session == "")
+	return ok && CanPlayProfile(p)
+}
+
+// CanPlayProfile says whether ServeProfile can play p on the network: it has a network transport, and its protocol has
+// no session of its own (a greeting or password before the first command), which the fake does not play.
+func CanPlayProfile(p profile.Profile) bool {
+	return p.Transport.LAN != nil && (p.Session == profile.SessionNone || p.Session == "")
 }
 
 // requests builds every frame the profile can send for this panel's set ID.

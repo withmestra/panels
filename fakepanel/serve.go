@@ -17,11 +17,18 @@ import (
 // the panel's state. setID is the panel's set ID and on says whether it starts powered on. A control tool that
 // refuses its own gateway and its own address needs listen to be neither.
 func Serve(ctx context.Context, model string, listen string, setID int, on bool, log io.Writer) error {
-	if _, ok := profile.Builtin(model); !ok {
+	p, ok := profile.Builtin(model)
+	if !ok {
 		return fmt.Errorf("fakepanel: no built-in profile %q", model)
 	}
-	if !CanPlay(model) {
-		return fmt.Errorf("fakepanel: cannot play %q", model)
+	return ServeProfile(ctx, p, listen, setID, on, log)
+}
+
+// ServeProfile is Serve for any profile, such as one read from a user's file: it plays a panel that speaks p on the TCP
+// address listen until ctx is done. p must pass CanPlayProfile.
+func ServeProfile(ctx context.Context, prof profile.Profile, listen string, setID int, on bool, log io.Writer) error {
+	if !CanPlayProfile(prof) {
+		return fmt.Errorf("fakepanel: cannot play %q", prof.ID)
 	}
 	ln, err := net.Listen("tcp", listen)
 	if err != nil {
@@ -32,12 +39,12 @@ func Serve(ctx context.Context, model string, listen string, setID int, on bool,
 		log = io.Discard
 	}
 	log = &lockedWriter{w: log}
-	p := &Panel{Model: model, SetID: setID, Power: on, Input: "hdmi1"}
+	p := &Panel{Model: prof.ID, Profile: prof, SetID: setID, Power: on, Input: "hdmi1"}
 	p.OnFrame = func(in, out []byte) {
 		power, input, brightness, volume, muted := p.State()
 		fmt.Fprintf(log, "in % X  out % X  power=%v input=%s brightness=%d volume=%d muted=%v\n", in, out, power, input, brightness, volume, muted)
 	}
-	fmt.Fprintf(log, "fakepanel: %s set %d on %s\n", model, setID, ln.Addr())
+	fmt.Fprintf(log, "fakepanel: %s set %d on %s\n", prof.ID, setID, ln.Addr())
 	return p.ServeLAN(ctx, ln)
 }
 

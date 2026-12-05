@@ -89,6 +89,8 @@ Run that command in another terminal. It needs `--any-host` because the fake pan
 
 The fake panel answers anyone on that network, so stop it with Ctrl-C when you are done. It cannot play `panasonic-lan` or `pjlink` yet, and says so.
 
+To play a profile of your own (one with extra inputs, say) instead of a built-in, give `--profile <file.json>` in place of `--model`. The profile must have network control and no session of its own, and the fake takes its set ID range and port from it.
+
 ## Tested models
 
 A profile is marked verified only when someone has run it against a real panel. The built-in profiles come from the makers' published protocol documents. Where a command was not in the document, it is left out rather than guessed.

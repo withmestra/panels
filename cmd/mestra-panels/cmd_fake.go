@@ -19,6 +19,7 @@ import (
 func (a *app) fake(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("fake", flag.ContinueOnError)
 	model := fs.String("model", "", "built-in model id (see list)")
+	profileFile := fs.String("profile", "", "profile `file.json` to play instead of a built-in")
 	listen := fs.String("listen", "", "`address` to listen on (default: this computer's first private network address and the model's port). "+
 		"The fake answers anyone on that network, so use it on a network you trust")
 	var setID int
@@ -31,16 +32,32 @@ func (a *app) fake(ctx context.Context, args []string) error {
 	if len(words) > 0 {
 		return usagef("fake takes flags only, got %q", words[0])
 	}
-	if *model == "" {
-		return usagef("--model: say which panel to play (see \"mestra-panels list\")")
+	var p profile.Profile
+	switch {
+	case *model != "" && *profileFile != "":
+		return usagef("use --model or --profile, not both")
+	case *model == "" && *profileFile == "":
+		return usagef("say which panel to play with --model <id> (see \"mestra-panels list\") or --profile <file.json>")
+	case *profileFile != "":
+		pr, err := readProfile(*profileFile)
+		if err != nil {
+			return err
+		}
+		p = pr
+	default:
+		pr, ok := profile.Builtin(*model)
+		if !ok {
+			return usagef("--model: %q is not a built-in model (see \"mestra-panels list\")", *model)
+		}
+		p = pr
 	}
-	p, ok := profile.Builtin(*model)
-	if !ok {
-		return usagef("--model: %q is not a built-in model (see \"mestra-panels list\")", *model)
-	}
-	if !fakepanel.CanPlay(p.ID) {
+	if !fakepanel.CanPlayProfile(p) {
+		via := "--model"
+		if *profileFile != "" {
+			via = "--profile"
+		}
 		if p.Transport.LAN == nil {
-			return usagef("--model: %s has no network control, so it cannot be played here", p.ID)
+			return usagef("%s: %s has no network control, so it cannot be played here", via, p.ID)
 		}
 		return usagef("the fake panel can't play %s yet", p.ID)
 	}
@@ -59,12 +76,16 @@ func (a *app) fake(ctx context.Context, args []string) error {
 	} else if err := validListen(*listen); err != nil {
 		return usagef("--listen: %v", err)
 	}
+	panelFlag := "--model " + p.ID
+	if *profileFile != "" {
+		panelFlag = "--profile " + *profileFile
+	}
 	if host, _, err := net.SplitHostPort(*listen); err == nil && host != "" {
-		fmt.Fprintf(a.stderr, "Playing a fake panel. Ctrl-C to stop. Try: mestra-panels status --model %s --host %s --any-host\n", p.ID, *listen)
+		fmt.Fprintf(a.stderr, "Playing a fake panel. Ctrl-C to stop. Try: mestra-panels status %s --host %s --any-host\n", panelFlag, *listen)
 	} else {
 		fmt.Fprintln(a.stderr, "Playing a fake panel. Ctrl-C to stop. Point a command at this computer's network address with --any-host.")
 	}
-	err = fakepanel.Serve(ctx, *model, *listen, setID, *on, a.stdout)
+	err = fakepanel.ServeProfile(ctx, p, *listen, setID, *on, a.stdout)
 	if err != nil && ctx.Err() == nil {
 		return fmt.Errorf("could not play the panel on %s: %w", *listen, err)
 	}

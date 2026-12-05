@@ -7,6 +7,7 @@ import (
 	"context"
 	"encoding/json"
 	"io"
+	"net"
 	"net/netip"
 	"os"
 	"path/filepath"
@@ -771,5 +772,111 @@ func TestTestTableShowsPowerCycleInSentOrder(t *testing.T) {
 	_, plain, _ := newHarness("samsung-mdc").run(with(serialArgs, "test")...)
 	if strings.Index(plain, "powerOn") > strings.Index(plain, "powerOff") {
 		t.Errorf("without --power the rows are in plan order:\n%s", plain)
+	}
+}
+
+// customLANProfile writes a copy of a built-in profile under a new id, with one more input, and returns its path.
+func customLANProfile(t *testing.T, mut func(map[string]any)) string {
+	t.Helper()
+	base, _ := profile.Builtin("samsung-mdc")
+	b, err := json.Marshal(base)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	if err := json.Unmarshal(b, &m); err != nil {
+		t.Fatal(err)
+	}
+	m["id"] = "my-mdc"
+	m["name"] = "My MDC"
+	m["verified"] = false
+	if mut != nil {
+		mut(m)
+	}
+	b, _ = json.Marshal(m)
+	path := filepath.Join(t.TempDir(), "my.json")
+	if err := os.WriteFile(path, b, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestFakePlaysAProfileFile(t *testing.T) {
+	t.Parallel()
+	path := customLANProfile(t, nil)
+	prof, err := readProfile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	out := &lines{ch: make(chan string, 8)}
+	var errb bytes.Buffer
+	done := make(chan int, 1)
+	go func() {
+		done <- run(ctx, []string{"fake", "--profile", path, "--listen", "127.0.0.1:0", "--on"}, out, &errb)
+	}()
+	var addr string
+	select {
+	case first := <-out.ch:
+		if !strings.Contains(first, "my-mdc") || !strings.Contains(first, "127.0.0.1:") {
+			t.Fatalf("first line: %q", first)
+		}
+		addr = strings.TrimSpace(first[strings.LastIndex(first, " on ")+len(" on "):])
+	case code := <-done:
+		t.Fatalf("fake ended with %d: %s", code, errb.String())
+	}
+	frame, err := prof.Encode("powerQuery", prof.SetID.Min, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	c, err := net.Dial("tcp", addr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	if _, err := c.Write(frame); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case line := <-out.ch:
+		if !strings.Contains(line, "power=true") {
+			t.Fatalf("frame line: %q", line)
+		}
+	case code := <-done:
+		t.Fatalf("fake ended with %d: %s", code, errb.String())
+	}
+	cancel()
+	if code := <-done; code != 0 {
+		t.Fatalf("exit %d after Ctrl-C: %s", code, errb.String())
+	}
+	if !strings.Contains(errb.String(), "--profile "+path) {
+		t.Errorf("hint does not name the profile: %s", errb.String())
+	}
+}
+
+func TestFakeProfileRefusals(t *testing.T) {
+	t.Parallel()
+	good := customLANProfile(t, nil)
+	bad := filepath.Join(t.TempDir(), "bad.json")
+	os.WriteFile(bad, []byte("{"), 0o600)
+	serial := customLANProfile(t, func(m map[string]any) { delete(m["transport"].(map[string]any), "lan") })
+	cases := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"both", []string{"fake", "--model", "samsung-mdc", "--profile", good}, "not both"},
+		{"neither", []string{"fake"}, "--profile"},
+		{"bad file", []string{"fake", "--profile", bad}, "--profile"},
+		{"missing file", []string{"fake", "--profile", filepath.Join(t.TempDir(), "none.json")}, "--profile"},
+		{"serial only", []string{"fake", "--profile", serial, "--listen", "127.0.0.1:0"}, "no network control"},
+		{"set id", []string{"fake", "--profile", good, "--set-id", "9999", "--listen", "127.0.0.1:0"}, "--set-id"},
+	}
+	for _, c := range cases {
+		var out, errb bytes.Buffer
+		if code := run(context.Background(), c.args, &out, &errb); code != 2 || !strings.Contains(errb.String(), c.want) {
+			t.Errorf("%s: exit %d: %s", c.name, code, errb.String())
+		}
 	}
 }
