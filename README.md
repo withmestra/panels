@@ -153,7 +153,7 @@ func main() {
 }
 ```
 
-For a serial port, set `Transport: "serial"`, `Baud` to one of the profile's speeds, and open it with `panels.OpenDevice(ctx, "/dev/ttyUSB0", cfg, panels.RealSleeper)`. `panels.Open` itself opens only `COM1` to `COM256` by number, so a config read from a file can never name a path. A program that cannot let the library read the system's network (an Android app, for example) passes it with `panels.WithLocalNet`, and on Linux `panels.WithSerialState` keeps USB adapters' COM numbers across restarts. The package `paneltest` runs the same test as `mestra-panels test`, and `fakepanel` is the fake panel.
+For a serial port, set `Transport: "serial"`, `Baud` to one of the profile's speeds, and open it with `panels.OpenDevice(ctx, "/dev/ttyUSB0", cfg, panels.RealSleeper)`. `panels.Open` itself opens only `COM1` to `COM256` by number, so a config read from a file can never name a path. A program that cannot let the library read the system's network (an Android app, for example) passes it with `panels.WithLocalNet` (`panels.SystemLocalNet` is the library's own reader of the machine's subnets, addresses and default gateways, for a program that wants to ask the same question), and on Linux `panels.WithSerialState` keeps USB adapters' COM numbers across restarts. The package `paneltest` runs the same test as `mestra-panels test`, and `fakepanel` is the fake panel.
 
 ## Write your own profile
 

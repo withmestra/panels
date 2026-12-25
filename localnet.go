@@ -15,6 +15,14 @@ type LocalNet struct {
 	Gateways []netip.Addr
 }
 
+// SystemLocalNet reads this machine's own network the way the library does before every LAN dial: the subnets of
+// its interfaces that are up, its own addresses (one per prefix) and its default gateways. It reads the system each
+// call, so a network that moved is seen. An error means the system refused the read, and the result is then the zero
+// LocalNet, which must not be taken as "no network". Every platform has a reader; where the gateway cannot be read
+// (iOS and other systems without one) Gateways is empty. It can be passed to WithLocalNet as it is, or wrapped to
+// adjust the answer.
+func SystemLocalNet() (LocalNet, error) { return systemLocalNet() }
+
 // localNet is how the host's network is read when WithLocalNet is not used; tests replace it. An error refuses
 // every LAN panel (fail closed). The Windows reader is in localnet_windows.go.
 var localNet = systemLocalNet

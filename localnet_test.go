@@ -34,6 +34,27 @@ func stubNet(t *testing.T, f func() (LocalNet, error)) {
 	t.Cleanup(func() { localNet = old })
 }
 
+// The exported reader answers with well-formed addresses (what each platform's own test checks in more depth) and
+// can be handed to WithLocalNet as it is.
+func TestSystemLocalNetIsWellFormed(t *testing.T) {
+	t.Parallel()
+	var _ func() (LocalNet, error) = SystemLocalNet
+	n, err := SystemLocalNet()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, a := range append(append([]netip.Addr(nil), n.Own...), n.Gateways...) {
+		if !a.IsValid() || a.Is4In6() {
+			t.Errorf("bad address %v", a)
+		}
+	}
+	for _, p := range n.Prefixes {
+		if !p.IsValid() {
+			t.Errorf("bad prefix %v", p)
+		}
+	}
+}
+
 func TestOnLocalNet(t *testing.T) {
 	for addr, ok := range map[string]bool{
 		"192.168.64.1":   true,
